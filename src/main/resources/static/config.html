@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>流程配置台 · SCRM 状态机</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">SCRM · 流程配置台</div>
+    <nav>
+        <a href="/index.html" class="nav-link">首页</a>
+        <a href="/config.html" class="nav-link">流程配置台</a>
+        <a href="/playground.html" class="nav-link">运行测试演示</a>
+    </nav>
+    <div class="api-base">API <input id="apiBase" value="" placeholder="留空=同源"></div>
+</header>
+
+<main>
+    <h2 class="section">1. 选择 / 登记流程</h2>
+    <div class="panel">
+        <div class="row">
+            <div>
+                <label>流程编码 flowCode</label>
+                <input id="flowCode" value="WECOM_FRIEND">
+            </div>
+            <div>
+                <label>流程名称</label>
+                <input id="flowName" value="企微好友生命周期">
+            </div>
+            <div style="flex:0 0 auto; align-self:end">
+                <button onclick="loadVersions()">查看版本</button>
+            </div>
+        </div>
+        <div id="versionList" class="result" style="margin-top:14px"></div>
+    </div>
+
+    <h2 class="section">2. 编排状态节点（初始 / 中间 / 终态）</h2>
+    <div class="panel">
+        <table id="stateTable">
+            <thead><tr><th>状态编码</th><th>名称</th><th>类型</th><th>操作</th></tr></thead>
+            <tbody></tbody>
+        </table>
+        <div style="margin-top:12px"><button class="ghost" onclick="addState()">+ 添加状态</button></div>
+    </div>
+
+    <h2 class="section">3. 编排白名单出边（源状态 + 事件 → 目标状态，可选 SpEL 条件）</h2>
+    <div class="panel">
+        <table id="edgeTable">
+            <thead><tr><th>源状态</th><th>事件编码</th><th>目标状态</th><th>SpEL 条件(可空)</th><th>操作</th></tr></thead>
+            <tbody></tbody>
+        </table>
+        <div style="margin-top:12px"><button class="ghost" onclick="addEdge()">+ 添加出边</button></div>
+    </div>
+
+    <h2 class="section">4. 静态校验与版本化发布</h2>
+    <div class="panel">
+        <div class="row">
+            <div style="flex:2">
+                <label>发布备注</label>
+                <input id="remark" placeholder="例: v2 增加召回态">
+            </div>
+            <div style="flex:0 0 auto; align-self:end; display:flex; gap:10px">
+                <button class="ghost" onclick="dryValidate()">仅试校验(不落库)</button>
+                <button onclick="publish()">发布新版本</button>
+                <button class="ghost" onclick="loadSample()">载入示例 v1</button>
+            </div>
+        </div>
+        <div id="publishResult" class="result"></div>
+        <p class="muted" style="margin-top:10px;font-size:13px">
+            发布前自动拦截：缺/多初始态、重复出边、不可达孤立节点、终态回退出边、悬挂引用、非法 SpEL。
+            每次发布生成 <b>max(version)+1</b> 新版本，旧版本永久保留、不被覆盖。
+        </p>
+    </div>
+
+    <h2 class="section">5. 查看某版本完整定义</h2>
+    <div class="panel">
+        <div class="row">
+            <div style="flex:0 0 200px">
+                <label>版本号</label>
+                <input id="detailVersion" type="number" value="1" min="1">
+            </div>
+            <div style="flex:0 0 auto; align-self:end">
+                <button onclick="loadDetail()">查看</button>
+            </div>
+        </div>
+        <div id="detailResult" class="result"></div>
+    </div>
+</main>
+
+<script src="/js/common.js"></script>
+<script src="/js/config.js"></script>
+</body>
+</html>

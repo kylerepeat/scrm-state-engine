@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>运行测试演示 · SCRM 状态机</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">SCRM · 运行测试演示</div>
+    <nav>
+        <a href="/index.html" class="nav-link">首页</a>
+        <a href="/config.html" class="nav-link">流程配置台</a>
+        <a href="/playground.html" class="nav-link">运行测试演示</a>
+    </nav>
+    <div class="api-base">API <input id="apiBase" value="" placeholder="留空=同源"></div>
+</header>
+
+<main>
+    <h2 class="section">1. 准备：发布示例流程并创建实例</h2>
+    <div class="panel">
+        <div class="row">
+            <div><label>流程编码</label><input id="flowCode" value="WECOM_FRIEND" readonly></div>
+            <div><label>实例ID（业务主键）</label><input id="instanceId" value="demo-lead-001"></div>
+            <div style="flex:0 0 auto; align-self:end; display:flex; gap:10px">
+                <button onclick="setup()">① 发布 v1 并建实例</button>
+            </div>
+        </div>
+        <div id="setupResult" class="result"></div>
+    </div>
+
+    <h2 class="section">2. 触发事件（必须带 事件ID + 业务发生时间）</h2>
+    <div class="panel">
+        <div class="row">
+            <div><label>事件ID（幂等键）</label><input id="eventId" value="evt-1000"></div>
+            <div><label>事件编码</label>
+                <select id="eventCode">
+                    <option>ADD_FRIEND</option>
+                    <option>FOLLOW_UP</option>
+                    <option>CONVERT_DEAL</option>
+                    <option>DELETE_FRIEND</option>
+                </select>
+            </div>
+            <div><label>业务发生时间</label><input id="eventTime" value="2026-12-03T10:00:00" type="text"></div>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap">
+            <button onclick="triggerEvent()">触发流转</button>
+            <button class="ghost" onclick="replayLast()">⟳ 重放同一事件ID（测幂等）</button>
+        </div>
+        <div id="triggerResult" class="result"></div>
+    </div>
+
+    <h2 class="section">3. 一键场景复现</h2>
+    <div class="panel grid2">
+        <div>
+            <h3 style="margin-top:0">乱序场景（删好友先到、加好友迟到）</h3>
+            <p class="muted" style="font-size:13px">
+                10:03 删好友 → 进入 LOST 终态；随后补发 10:02 的加好友，
+                系统应判 <b>STALE_OUT_OF_ORDER</b> 拒绝，状态保持 LOST。
+            </p>
+            <button onclick="runOutOfOrder()">▶ 跑乱序场景</button>
+        </div>
+        <div>
+            <h3 style="margin-top:0">终态防回退</h3>
+            <p class="muted" style="font-size:13px">
+                进入 WON/LOST 后再推任何事件，应被 <b>TERMINAL_NO_ROLLBACK</b> 拒绝，终态不可变。
+            </p>
+            <button onclick="runTerminal()">▶ 跑终态回退场景</button>
+        </div>
+    </div>
+
+    <h2 class="section">4. 实例当前状态</h2>
+    <div class="panel"><div id="instanceView" class="result"></div>
+        <div style="margin-top:10px"><button class="ghost small" onclick="loadInstance()">刷新实例</button></div>
+    </div>
+
+    <h2 class="section">5. 审计流水（成功 / 拒绝全部留痕）</h2>
+    <div class="panel"><div id="auditView" class="result"></div>
+        <div style="margin-top:10px"><button class="ghost small" onclick="loadAudits()">刷新审计</button></div>
+    </div>
+
+    <h2 class="section">6. Outbox（仅真正状态变更，供异步投递欢迎语等）</h2>
+    <div class="panel"><div id="outboxView" class="result"></div>
+        <div style="margin-top:10px"><button class="ghost small" onclick="loadOutbox()">刷新 Outbox</button></div>
+    </div>
+</main>
+
+<script src="/js/common.js"></script>
+<script src="/js/playground.js"></script>
+</body>
+</html>

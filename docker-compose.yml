@@ -1,0 +1,31 @@
+# =====================================================================
+# SCRM 状态机服务 - 本地一键 PostgreSQL
+# 启动: docker compose up -d
+# 连接: localhost:5432  库 scrm_fsm  用户 scrm  密码 scrm_pwd
+# 应用首次启动会自动执行 classpath:db/schema.sql 建表(IF NOT EXISTS, 可重复执行)
+# =====================================================================
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: scrm-fsm-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: scrm_fsm
+      POSTGRES_USER: scrm
+      POSTGRES_PASSWORD: scrm_pwd
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      # 初始化脚本: 仅在数据卷为空(首次创建)时由官方镜像自动执行
+      - ./src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - scrm_fsm_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scrm -d scrm_fsm"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  scrm_fsm_pgdata:

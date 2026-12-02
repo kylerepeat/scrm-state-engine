@@ -1,0 +1,38 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: scrm-state-engine
+  datasource:
+    # 默认指向 docker-compose 提供的 PostgreSQL; 连本地原生库时改 url/账号即可
+    url: jdbc:postgresql://localhost:5432/scrm_fsm
+    username: scrm
+    password: scrm_pwd
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+  # 启动时执行建表脚本(全部 IF NOT EXISTS, 可重复执行, 不破坏已有数据)
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+      continue-on-error: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+# 状态机自定义配置
+fsm:
+  notify:
+    # true=状态机事务提交后异步通知(默认, 欢迎语等耗时动作不占事务);
+    # false=提交后同步(便于调试/确定性测试)
+    async: true
+
+logging:
+  level:
+    com.scrm.fsm: INFO
+    org.springframework.jdbc: INFO
